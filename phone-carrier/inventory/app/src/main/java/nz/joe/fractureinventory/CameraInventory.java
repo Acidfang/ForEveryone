@@ -1,0 +1,13 @@
+package nz.joe.fractureinventory;
+import android.content.Context;
+import android.hardware.camera2.*;
+import android.os.Build;
+import org.json.*;
+import java.util.*;
+
+/** Actual public camera capability/calibration observations, without opening more cameras. */
+final class CameraInventory {
+    private static Object array(Object value)throws JSONException{return value==null?JSONObject.NULL:new JSONArray(value);}
+    static JSONObject describe(Context context){JSONObject result=new JSONObject();JSONArray records=new JSONArray(),concurrent=new JSONArray();try{CameraManager manager=(CameraManager)context.getSystemService(Context.CAMERA_SERVICE);for(String id:manager.getCameraIdList()){CameraCharacteristics c=manager.getCameraCharacteristics(id);JSONObject record=new JSONObject().put("id",id).put("facing",c.get(CameraCharacteristics.LENS_FACING)).put("sensorOrientationDegrees",c.get(CameraCharacteristics.SENSOR_ORIENTATION)).put("flashAvailable",c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE)).put("minimumFocusDistanceDioptres",c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE)).put("focalLengthsMm",array(c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS))).put("intrinsicCalibrationActiveArrayPixels",array(c.get(CameraCharacteristics.LENS_INTRINSIC_CALIBRATION))).put("poseTranslationMetres",array(c.get(CameraCharacteristics.LENS_POSE_TRANSLATION))).put("poseQuaternion",array(c.get(CameraCharacteristics.LENS_POSE_ROTATION))).put("timestampSource",c.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE)).put("capabilities",array(c.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)));if(Build.VERSION.SDK_INT>=28)record.put("physicalCameraIds",new JSONArray(c.getPhysicalCameraIds())).put("poseReference",c.get(CameraCharacteristics.LENS_POSE_REFERENCE)).put("distortion",array(c.get(CameraCharacteristics.LENS_DISTORTION)));records.put(record);}if(Build.VERSION.SDK_INT>=30)for(Set<String> ids:manager.getConcurrentCameraIds())concurrent.put(new JSONArray(ids));result.put("cameras",records).put("concurrentCameraCombinations",concurrent).put("stereoRegistration","REQUIRES_ACTUAL_SHARED_TIMING_INTRINSICS_AND_EXTRINSICS_NOT_CAMERA_COUNT");}catch(Exception e){try{result.put("difference",e.getClass().getSimpleName()+": "+e.getMessage());}catch(JSONException ignored){}}return result;}
+    static JSONObject camera(Context context,String selected){JSONArray all=describe(context).optJSONArray("cameras");if(all!=null)for(int i=0;i<all.length();i++){JSONObject record=all.optJSONObject(i);if(record!=null&&selected.equals(record.optString("id")))return record;}return new JSONObject();}
+}

@@ -1,0 +1,14 @@
+package nz.joe.fractureinventory;
+import android.app.*;
+import android.content.*;
+import android.net.Uri;
+import android.widget.*;
+import org.json.*;
+import java.util.concurrent.ExecutorService;
+/** Identity choices remain separate from the geometry and from external reference claims. */
+final class CandidateDialogs {
+ static void show(Activity activity,InventoryStore store,ExecutorService worker,String id,Runnable changed){
+ worker.execute(()->{try{JSONObject entity=store.candidate(id);if(entity==null)throw new IllegalArgumentException("Candidate is absent");JSONArray options=store.candidateOptions(id);String[] labels=new String[options.length()+2];for(int i=0;i<options.length();i++){JSONObject option=options.getJSONObject(i);labels[i]=option.getString("name")+" ("+option.getString("role")+")";}labels[options.length()]="Add actual identity manually";labels[options.length()+1]="Look up confirmed identity";activity.runOnUiThread(()->{if(activity.isFinishing())return;new AlertDialog.Builder(activity).setTitle(id).setItems(labels,(dialog,index)->{if(index==options.length()+1){String name=entity.optString("name");if(!name.isEmpty())activity.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/search?q="+Uri.encode(name))));else Toast.makeText(activity,"Confirm an identity first",Toast.LENGTH_LONG).show();}else if(index==options.length()){EditText entry=new EditText(activity);entry.setSingleLine(true);entry.setHint("Actual item or component");new AlertDialog.Builder(activity).setTitle("Confirm identity").setView(entry).setPositiveButton("Confirm",(d,w)->confirm(activity,store,worker,entity,entry.getText().toString(),changed)).setNegativeButton("Cancel",null).show();}else confirm(activity,store,worker,entity,options.optJSONObject(index).optString("name"),changed);}).setNegativeButton("Close",(d,w)->changed.run()).setOnCancelListener(d->changed.run()).show();});}catch(Exception error){activity.runOnUiThread(()->{Toast.makeText(activity,"Candidate unavailable: "+error.getMessage(),Toast.LENGTH_LONG).show();changed.run();});}});
+ }
+ private static void confirm(Activity activity,InventoryStore store,ExecutorService worker,JSONObject entity,String name,Runnable changed){worker.execute(()->{try{store.confirmCandidate(entity.getString("id"),name,entity.getString("signature"));String url="https://www.google.com/search?q="+Uri.encode(name.trim());store.append(entity.getString("id"),"CANDIDATE_REFERENCE_SEARCH",android.os.SystemClock.elapsedRealtimeNanos(),new JSONObject().put("query",name.trim()).put("url",url).put("meaning","REFERENCE_SEARCH; RESULTS_ARE_NOT_CONFIRMED_FACTS"),null);activity.runOnUiThread(()->{changed.run();if(!activity.isFinishing())activity.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));});}catch(Exception error){activity.runOnUiThread(()->Toast.makeText(activity,"Confirmation unavailable: "+error.getMessage(),Toast.LENGTH_LONG).show());}});}
+}

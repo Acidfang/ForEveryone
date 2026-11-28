@@ -1,0 +1,11 @@
+/.gradle/
+/build/
+/app/build/
+/local.properties
+*.db
+*.db-journal
+*.zip
+*.jks
+*.keystore
+/recordings/
+/exports/

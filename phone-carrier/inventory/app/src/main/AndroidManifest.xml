@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+    <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@drawable/ic_inventory" android:label="Frontier Admin" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.NoActionBar" android:supportsRtl="true">
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <activity android:name=".CandidateIndividualsActivity" android:screenOrientation="portrait" android:exported="false" />
+        <activity android:name=".ModelViewerActivity" android:screenOrientation="portrait" android:exported="false" />
+        <activity android:name=".SparkReviewActivity" android:screenOrientation="portrait" android:exported="false" />
+        <activity android:name=".SpatialMapActivity" android:screenOrientation="portrait" android:exported="false" />
+        <activity android:name=".ReferenceMeasureActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".InventoryActivity" android:screenOrientation="portrait" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="porirua" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+    </application>
+</manifest>
