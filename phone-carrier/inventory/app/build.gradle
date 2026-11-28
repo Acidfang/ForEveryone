@@ -81,7 +81,7 @@ def publishFrontier = tasks.register('publishFrontierBuild') {
         }
         try {
             git(['remote','add','origin','https://github.com/Acidfang/ForEveryone.git'],false)
-            git(['config','user.name', 'Joe'],false)
+            def named=new ProcessBuilder('git','-C',root.absolutePath,'config','user.name').start();def author=named.inputStream.getText('UTF-8').trim();if(named.waitFor()!=0||!author)throw new GradleException('Existing Git author is unavailable');git(['config','user.name',author],false)
             def email=new ProcessBuilder('git','-C',root.absolutePath,'config','user.email').start();def address=email.inputStream.getText('UTF-8').trim();if(email.waitFor()!=0||!address)throw new GradleException('Existing Git author email is unavailable')
             git(['config','user.email',address],false)
             def remote=git(['ls-remote','--heads','origin','frontier-admin'],false)
